@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03050f">
+<title>Merry Christmas</title>
+<meta property="og:title" content="Merry Christmas">
+<meta property="og:description" content="별빛이 모여 트리가 돼요">
+<meta property="og:image" content="poster.jpg">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#03050f;overflow:hidden}
+body{display:grid;place-items:center;font:16px/1.4 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#f3e7cf;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.stage{position:relative;width:min(100vw,calc(100dvh * 9 / 16));aspect-ratio:9/16;max-height:100dvh}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#03050f;display:block}
+.cover{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:18px;transition:opacity .7s}
+.cover.off{opacity:0;pointer-events:none}
+button,.ext{font:inherit;font-size:18px;font-weight:600;letter-spacing:.02em;color:#fff4dc;background:rgba(40,28,10,.35);border:1.5px solid #e9c37a;border-radius:999px;padding:15px 34px;min-height:52px;cursor:pointer;box-shadow:0 0 18px rgba(255,200,110,.45),inset 0 0 14px rgba(255,200,110,.18);animation:glow 2.4s ease-in-out infinite;text-decoration:none}
+button:focus-visible,.ext:focus-visible{outline:2px solid #fff;outline-offset:4px}
+button:active{transform:scale(.97)}
+.ext{font-size:14px;padding:10px 22px;min-height:44px;animation:none;box-shadow:none;border-color:rgba(233,195,122,.6);display:none}
+.hint{font-size:13px;opacity:.7;display:none;text-align:center;padding:0 24px}
+#again{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:15px;padding:11px 24px;min-height:44px;opacity:0;pointer-events:none;transition:opacity .6s}
+#again.on{opacity:1;pointer-events:auto}
+@keyframes glow{50%{box-shadow:0 0 30px rgba(255,200,110,.75),inset 0 0 18px rgba(255,200,110,.3)}}
+@media (prefers-reduced-motion:reduce){button{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <video id="v" src="tree.mp4" poster="poster.jpg" muted playsinline preload="auto"></video>
+  <div class="cover" id="cover">
+    <button id="go" type="button">트리 생성하기</button>
+    <a class="ext" id="ext" href="#">크롬으로 열기</a>
+    <p class="hint" id="hint">화면이 잘 안 보이면 오른쪽 위 메뉴에서 '외부 브라우저로 열기'를 눌러 주세요</p>
+  </div>
+  <button id="again" type="button">다시 보기</button>
+</div>
+<script>
+{
+const v=document.getElementById('v'),cover=document.getElementById('cover'),go=document.getElementById('go'),again=document.getElementById('again');
+const play=()=>{cover.classList.add('off');again.classList.remove('on');v.currentTime=0;const p=v.play();if(p)p.catch(()=>{cover.classList.remove('off')})};
+go.addEventListener('click',play);
+again.addEventListener('click',play);
+v.addEventListener('ended',()=>again.classList.add('on'));
+v.addEventListener('click',()=>{if(cover.classList.contains('off'))play()});
+
+// 인스타그램·카카오톡 같은 앱 안 브라우저에서만 외부 브라우저 안내를 보여 줌
+const ua=navigator.userAgent||'';
+const inApp=/Instagram|FBAN|FBAV|KAKAOTALK|Line\/|NAVER\(inapp|DaumApps|everytimeApp|; wv\)/i.test(ua);
+const android=/Android/i.test(ua);
+if(inApp&&android){
+  const ext=document.getElementById('ext');
+  const u=location.href.replace(/^https?:\/\//,'');
+  ext.href='intent://'+u+'#Intent;scheme=https;package=com.android.chrome;end';
+  ext.style.display='inline-block';
+}else if(inApp){
+  document.getElementById('hint').style.display='block';
+}
+}
+</script>
+</body>
+</html>
